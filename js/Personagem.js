@@ -28,12 +28,15 @@ export default class Personagem {
 
     }
 
+    static calcularVidaAposDano(vidaAtual, dano) {
+        return Math.max(0, vidaAtual - dano);
+    }
 
-    // Recebe dano
     receberDano(dano) {
-
-        this.vida -= dano;
-
+        this.vida = Personagem.calcularVidaAposDano(
+            this.vida,
+            dano
+        );
     }
 
 

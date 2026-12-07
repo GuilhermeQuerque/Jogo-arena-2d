@@ -3,16 +3,39 @@ import Personagem from "./Personagem.js";
 
 export default class Jogador extends Personagem {
 
+    #mana;
+
     constructor(x, y) {
 
         // Inicializa as propriedades herdadas
         super(x, y, 14, 14, 100);
+        this.#mana = 100;
 
         this.velocidade = 3;
         this.direcaoX = 1;
         this.direcaoY = 0;
     }
 
+    get mana() {
+    return this.#mana;
+}
+
+    set mana(novaMana) {
+        this.#mana = Math.max(0, Math.min(100, novaMana));
+    }
+
+    static normalizarDirecao(x, y) {
+    const comprimento = Math.sqrt(x ** 2 + y ** 2);
+
+    if (comprimento === 0) {
+        return { x: 0, y: 0 };
+    }
+
+    return {
+        x: x / comprimento,
+        y: y / comprimento
+    };
+}
 
     
     movimentar(teclas, larguraArena, alturaArena) {
@@ -24,18 +47,16 @@ export default class Jogador extends Personagem {
         if (teclas["a"]) movimentoX -= 1;
         if (teclas["d"]) movimentoX += 1;
 
-        // Atualiza a direção quando existe movimento.
         if (movimentoX !== 0 || movimentoY !== 0) {
-            const comprimento = Math.sqrt(
-                movimentoX ** 2 + movimentoY ** 2
+            const direcao = Jogador.normalizarDirecao(
+                movimentoX,
+                movimentoY
             );
 
-            this.direcaoX = movimentoX / comprimento;
-            this.direcaoY = movimentoY / comprimento;
+            this.direcaoX = direcao.x;
+            this.direcaoY = direcao.y;
         }
 
-        // Normaliza a movimentação para evitar velocidade
-        // maior quando o jogador anda na diagonal.
         this.x += this.direcaoX * this.velocidade *
             (movimentoX !== 0 || movimentoY !== 0 ? 1 : 0);
 

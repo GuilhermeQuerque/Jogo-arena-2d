@@ -3,7 +3,8 @@ import Jogador from "./Jogador.js";
 import Inimigo from "./Inimigo.js";
 import Chefe from "./Chefe.js";
 import ProjetilMagico from "./ProjetilMagico.js";
-
+import Personagem from "./Personagem.js";
+import PowerUp from "./PowerUp.js";
 // ======================================
 // ELEMENTOS HTML
 // ======================================
@@ -39,7 +40,7 @@ let projeteis = [];
 let tempoUltimoDisparo = 0;
 const intervaloDisparo = 300; // 300 milissegundos
 
-
+let powerUps = [];
 // ======================================
 // CONTROLE DE TECLAS
 // ======================================
@@ -135,6 +136,11 @@ function atualizarJogo() {
 
         inimigo.desenhar(contexto);
     }
+    atualizarPowerUps();
+
+    for (const powerUp of powerUps) {
+        powerUp.desenhar(contexto);
+    }
     
     atualizarProjeteis();   
     for (const projetil of projeteis) {
@@ -149,71 +155,6 @@ function atualizarJogo() {
     requestAnimationFrame(atualizarJogo);
 
 }
-
-
-// ======================================
-// CONTROLE DAS TELAS
-// ======================================
-
-function iniciarJogo() {
-
-    jogador = new Jogador(400, 250);
-    inimigos = [
-        new Inimigo(100, 100, "gosma"),
-        new Inimigo(700, 100, "orc"),
-        new Inimigo(500, 100, "chefe")
-    ];
-
-    // Limpeza de teclas pra evitar ghost keys
-    Object.keys(teclas).forEach(tecla => {
-        teclas[tecla] = false;
-    });
-
-
-    telaInicial.classList.add("escondido");
-
-    telaGameOver.classList.add("escondido");
-
-    telaJogo.classList.remove("escondido");
-
-
-    jogoAtivo = true;
-
-    atualizarJogo();
-
-    tempoUltimoDano = 0;
-
-    jogador.vida = 100;
-
-    projeteis = [];
-
-    tempoUltimoDisparo = 0;
-}
-
-
-// ======================================
-// EVENTOS DOS BOTÕES
-// ======================================
-
-botaoIniciar.addEventListener("click", iniciarJogo);
-
-botaoReiniciar.addEventListener("click", iniciarJogo);
-
-// ===============================
-// TESTE DO JOGADOR
-// ===============================
-
-window.testarJogador = (dano) => {
-
-    console.log("Vida:", jogador.vida);
-
-    jogador.receberDano(dano);
-
-    console.log("Vida após dano:", jogador.vida);
-
-    console.log("Está vivo?", jogador.estaVivo());
-
-};
 
 function verificarColisao(a, b) {
     return (
@@ -358,3 +299,124 @@ function atualizarProjeteis() {
         inimigo => inimigo.estaVivo()
     );
 }
+
+
+function atualizarPowerUps() {
+    for (const powerUp of powerUps) {
+
+        // Ignora objetos que já foram coletados.
+        if (!powerUp.ativo) continue;
+
+        // Verifica se o jogador encostou no objeto.
+        if (verificarColisao(jogador, powerUp)) {
+            powerUp.coletar(jogador);
+        }
+    }
+
+    // Remove os objetos coletados.
+    powerUps = powerUps.filter(
+        powerUp => powerUp.ativo
+    );
+}
+
+
+// ======================================
+// CONTROLE DAS TELAS
+// ======================================
+
+function iniciarJogo() {
+    jogador = new Jogador(400, 250);
+
+    inimigos = [
+        new Inimigo(100, 100, "gosma"),
+        new Inimigo(700, 100, "orc"),
+        new Chefe(500, 100)
+    ];
+        powerUps = [
+        new PowerUp(180, 250, "vida"),
+        new PowerUp(620, 250, "mana")
+    ];
+
+    // Limpa as teclas pressionadas anteriormente.
+    Object.keys(teclas).forEach(tecla => {
+        teclas[tecla] = false;
+    });
+
+    tempoUltimoDano = 0;
+    projeteis = [];
+    tempoUltimoDisparo = 0;
+    tipoProjetilSelecionado = "bolaFogo";
+
+    telaInicial.classList.add("escondido");
+    telaGameOver.classList.add("escondido");
+    telaJogo.classList.remove("escondido");
+
+    jogoAtivo = true;
+    atualizarJogo();
+}
+
+
+// ======================================
+// EVENTOS DOS BOTÕES
+// ======================================
+
+botaoIniciar.addEventListener("click", iniciarJogo);
+
+botaoReiniciar.addEventListener("click", iniciarJogo);
+
+
+
+
+// ===============================
+// TESTE DO JOGADOR
+// ===============================
+
+window.testarJogador = (dano) => {
+
+    console.log("Vida:", jogador.vida);
+
+    jogador.receberDano(dano);
+
+    console.log("Vida após dano:", jogador.vida);
+
+    console.log("Está vivo?", jogador.estaVivo());
+
+};
+
+
+// window.testarAtributos = () => {
+
+// };
+
+window.testarAtributos = () => {
+    const jogadorTeste = new Jogador(100, 100);
+    const inimigoTeste = new Inimigo(200, 200, "gosma");
+
+    console.log("Mana inicial:", jogadorTeste.mana);
+
+    jogadorTeste.mana = 50;
+    console.log("Mana modificada:", jogadorTeste.mana);
+
+    jogadorTeste.mana = 150;
+    console.log("Mana acima do limite:", jogadorTeste.mana);
+
+    console.log("Recompensa da gosma:", inimigoTeste.recompensa);
+
+    inimigoTeste.recompensa = 25;
+    console.log("Nova recompensa:", inimigoTeste.recompensa);
+
+    console.log(
+        "Vida após dano:",
+        Personagem.calcularVidaAposDano(100, 30)
+    );
+
+    console.log(
+        "Direção normalizada:",
+        Jogador.normalizarDirecao(1, 1)
+    );
+
+    console.log(
+        "Distância:",
+        Inimigo.calcularDistancia(0, 0, 3, 4)
+    );
+};
