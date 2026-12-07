@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crônicas da Arena</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main id="jogo">
+
+        <section id="tela-inicial" class="tela">
+            <h1>Crônicas da Arena</h1>
+
+            <p>Sobreviva às criaturas da arena!</p>
+
+            <button id="botao-iniciar">
+                INICIAR JOGO
+            </button>
+        </section>
+
+        <section id="tela-jogo" class="tela escondido">
+
+            <canvas id="arena" width="800" height="500"></canvas>
+
+        </section>
+
+        <section id="tela-game-over" class="tela escondido">
+            <h1>GAME OVER</h1>
+
+            <p>Você foi derrotado!</p>
+
+            <button id="botao-reiniciar">
+                TENTAR NOVAMENTE
+            </button>
+        </section>
+
+    </main>
+
+    <script type="module" src="js/main.js"></script>
+
+</body>
+</html>
