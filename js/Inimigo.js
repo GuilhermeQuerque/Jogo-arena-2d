@@ -1,6 +1,6 @@
 
 import Personagem from "./Personagem.js";
-import { TIPOS } from "./tiposInimigos.js";
+import { TIPOS } from "./TiposInimigos.js";
 
 export default class Inimigo extends Personagem {
     constructor(x, y, tipo = "gosma") {

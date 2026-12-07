@@ -9,29 +9,38 @@ export default class Jogador extends Personagem {
         super(x, y, 14, 14, 100);
 
         this.velocidade = 3;
+        this.direcaoX = 1;
+        this.direcaoY = 0;
     }
 
 
+    
     movimentar(teclas, larguraArena, alturaArena) {
+        let movimentoX = 0;
+        let movimentoY = 0;
 
-        if (teclas["w"]) {
-            this.y -= this.velocidade;
+        if (teclas["w"]) movimentoY -= 1;
+        if (teclas["s"]) movimentoY += 1;
+        if (teclas["a"]) movimentoX -= 1;
+        if (teclas["d"]) movimentoX += 1;
+
+        // Atualiza a direção quando existe movimento.
+        if (movimentoX !== 0 || movimentoY !== 0) {
+            const comprimento = Math.sqrt(
+                movimentoX ** 2 + movimentoY ** 2
+            );
+
+            this.direcaoX = movimentoX / comprimento;
+            this.direcaoY = movimentoY / comprimento;
         }
 
-        if (teclas["s"]) {
-            this.y += this.velocidade;
-        }
+        // Normaliza a movimentação para evitar velocidade
+        // maior quando o jogador anda na diagonal.
+        this.x += this.direcaoX * this.velocidade *
+            (movimentoX !== 0 || movimentoY !== 0 ? 1 : 0);
 
-        if (teclas["a"]) {
-            this.x -= this.velocidade;
-        }
-
-        if (teclas["d"]) {
-            this.x += this.velocidade;
-        }
-
-
-        // Impede que o jogador saia da arena
+        this.y += this.direcaoY * this.velocidade *
+            (movimentoX !== 0 || movimentoY !== 0 ? 1 : 0);
 
         this.x = Math.max(
             0,
@@ -43,6 +52,7 @@ export default class Jogador extends Personagem {
             Math.min(alturaArena - this.altura, this.y)
         );
     }
+
 
 
     desenhar(contexto) {

@@ -2,6 +2,7 @@
 import Jogador from "./Jogador.js";
 import Inimigo from "./Inimigo.js";
 import Chefe from "./Chefe.js";
+import ProjetilMagico from "./ProjetilMagico.js";
 
 // ======================================
 // ELEMENTOS HTML
@@ -33,6 +34,10 @@ let inimigos = [];
 let tempoUltimoDano = 0;
 const intervaloInvulnerabilidade = 1000; // 1 segundo
 
+let tipoProjetilSelecionado = "bolaFogo";
+let projeteis = [];
+let tempoUltimoDisparo = 0;
+const intervaloDisparo = 300; // 300 milissegundos
 
 
 // ======================================
@@ -43,6 +48,22 @@ document.addEventListener("keydown", (evento) => {
 
     teclas[evento.key.toLowerCase()] = true;
 
+    if (evento.code === "Space" && jogoAtivo) {
+        evento.preventDefault();
+        dispararProjetil();
+    }
+    if (evento.key === "1") {
+        tipoProjetilSelecionado = "bolaFogo";
+    }
+
+    if (evento.key === "2") {
+        tipoProjetilSelecionado = "raioArcano";
+    }
+
+    if (evento.key === "3") {
+        tipoProjetilSelecionado = "esferaSombria";
+    }
+
 });
 
 document.addEventListener("keyup", (evento) => {
@@ -50,6 +71,7 @@ document.addEventListener("keyup", (evento) => {
     teclas[evento.key.toLowerCase()] = false;
 
 });
+
 
 
 // ======================================
@@ -113,8 +135,17 @@ function atualizarJogo() {
 
         inimigo.desenhar(contexto);
     }
-
+    
+    atualizarProjeteis();   
+    for (const projetil of projeteis) {
+        projetil.desenhar(contexto);
+    }
     verificarDanoJogador();
+    if (verificarGameOver()) {
+        return;
+    }
+
+    
     requestAnimationFrame(atualizarJogo);
 
 }
@@ -129,7 +160,9 @@ function iniciarJogo() {
     jogador = new Jogador(400, 250);
     inimigos = [
         new Inimigo(100, 100, "gosma"),
-        new Inimigo(700, 100, "orc"),];
+        new Inimigo(700, 100, "orc"),
+        new Inimigo(500, 100, "chefe")
+    ];
 
     // Limpeza de teclas pra evitar ghost keys
     Object.keys(teclas).forEach(tecla => {
@@ -148,6 +181,13 @@ function iniciarJogo() {
 
     atualizarJogo();
 
+    tempoUltimoDano = 0;
+
+    jogador.vida = 100;
+
+    projeteis = [];
+
+    tempoUltimoDisparo = 0;
 }
 
 
@@ -174,6 +214,16 @@ window.testarJogador = (dano) => {
     console.log("Está vivo?", jogador.estaVivo());
 
 };
+
+function verificarColisao(a, b) {
+    return (
+        a.x < b.x + b.largura &&
+        a.x + a.largura > b.x &&
+        a.y < b.y + b.altura &&
+        a.y + a.altura > b.y
+    );
+}
+
 
 
 function verificarDanoJogador() {
@@ -219,4 +269,92 @@ function verificarGameOver() {
     }
 
     return false;
+}
+
+
+function dispararProjetil() {
+    const agora = performance.now();
+
+    if (agora - tempoUltimoDisparo < intervaloDisparo) {
+        return;
+    }
+
+    // Calcula a posição inicial do projétil.
+    const centroX = jogador.x + jogador.largura / 2;
+    const centroY = jogador.y + jogador.altura / 2;
+
+    const distanciaEspada = jogador.largura / 2 + 8;
+
+    const projetil = new ProjetilMagico(
+    centroX + jogador.direcaoX * distanciaEspada,
+    centroY + jogador.direcaoY * distanciaEspada,
+    jogador.direcaoX,
+    jogador.direcaoY,
+    tipoProjetilSelecionado
+    );
+
+    projeteis.push(projetil);
+
+    tempoUltimoDisparo = agora;
+}
+
+
+function atualizarProjeteis() {
+    for (const projetil of projeteis) {
+        projetil.verificarDuracao();
+
+        if (!projetil.ativo) continue;
+
+        projetil.movimentar();
+
+        // Verifica se o projétil atingiu algum inimigo.
+        for (const inimigo of inimigos) {
+                    
+            const projetilEsquerda = projetil.forma === "circulo"
+                ? projetil.x - projetil.raio
+                : projetil.x - projetil.largura / 2;
+
+            const projetilDireita = projetil.forma === "circulo"
+                ? projetil.x + projetil.raio
+                : projetil.x + projetil.largura / 2;
+
+            const projetilTopo = projetil.forma === "circulo"
+                ? projetil.y - projetil.raio
+                : projetil.y - projetil.altura / 2;
+
+            const projetilBase = projetil.forma === "circulo"
+                ? projetil.y + projetil.raio
+                : projetil.y + projetil.altura / 2;
+
+            const colidiu =
+                projetilDireita > inimigo.x &&
+                projetilEsquerda < inimigo.x + inimigo.largura &&
+                projetilBase > inimigo.y &&
+                projetilTopo < inimigo.y + inimigo.altura;
+
+            if (colidiu) {
+                inimigo.receberDano(projetil.dano);
+
+                projetil.ativo = false;
+
+                console.log(
+                    `${inimigo.tipo} recebeu ${projetil.dano} de dano!`
+                );
+
+                console.log(`Vida do inimigo: ${inimigo.vida}`);
+
+                break;
+            }
+        }
+    }
+
+    // Remove projéteis que atingiram inimigos ou expiraram.
+    projeteis = projeteis.filter(
+        projetil => projetil.ativo
+    );
+
+    // Remove inimigos derrotados.
+    inimigos = inimigos.filter(
+        inimigo => inimigo.estaVivo()
+    );
 }
